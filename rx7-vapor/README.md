@@ -1,20 +1,9 @@
-# RX7 VAPOR — by Racer X
+# RX7 VAPOR by Racer X, a C.L.I.C.K.it app
 
-RX7 VAPOR is a wallet-safety dApp: paste any wallet address and it scans balances, tokens, and the approvals that let other apps move your money across major chains, then flags drainers and scam approvals so you can revoke them.
+Read-only wallet-safety scanner: paste any wallet address to see tokens and the approvals that can move your money, with risky ones flagged.
 
-**Live:** https://statxqo-clickit.github.io/rx7-vapor/
+Live: https://rx7vapor.pages.dev/
 
-## Safety
-- **Read-only.** It reads public on-chain data only and never signs a transaction for you.
-- **It will never ask for your seed phrase, recovery phrase, or private keys.** Anyone who asks for them is scamming you.
-- Any transaction (such as buying the Access Pass) is shown in your own wallet for you to review and approve.
-
-## Pricing
-- **Free:** 1 scan per visit.
-- **Access Pass: $9.99 one-time, paid in USDC on Base** (unlimited scans + cleanup actions), paid from your own wallet to `0x20dc007398F2748Ffb1618D69be0D72798a259F2`.
-
-## Android
-An Android app (APK) is attached to the GitHub Releases of this repo.
-
-## Disclaimer
-Not financial advice. Provided as-is with no warranty. Always verify contracts and addresses yourself.
+- Read-only. Never signs for you. Never asks for a seed phrase or private key.
+- Free: 1 scan per visit, plus free one-tap token swaps. Access Pass: $9.99 one-time, USDC on Base.
+- Not financial advice. Provided as-is with no warranty.
