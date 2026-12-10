@@ -1307,6 +1307,11 @@ a { color: inherit; }
 .mc-conn { border-bottom-color: #1c2420; }
 .mc-plan li { border-color: #2c3530; background: #0b0f0d; }
 @media (prefers-reduced-motion: reduce) { .mc::before, .hero::before { filter: none; } }
+.x-swapnow { display: flex !important; justify-content: center; width: 100%; min-height: var(--tap); font-size: 13px !important;
+  background: linear-gradient(180deg, #5dff86 0%, #22d652 48%, #13a83c 100%) !important; border: 1px solid #0b5e22 !important; color: #03140a !important;
+  text-shadow: 0 1px 0 rgb(255 255 255 / .35); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 0 14px rgb(57 255 106 / .45) !important; }
+.x-swapnow:hover { filter: brightness(1.08); }
+.x-swapnow::after { color: #03140a !important; }
 </style>
 </head>
   <body>
@@ -1538,7 +1543,12 @@ a { color: inherit; }
                     <td>Full dashboard</td>
                   </tr>
                   <tr>
-                    <th scope="row">Cleanup actions <small>Swap, Send to Dusty, Clean dust</small></th>
+                    <th scope="row">Instant swap <small>One tap to a DEX with the token pre-filled</small></th>
+                    <td>Free</td>
+                    <td>Free</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Cleanup actions <small>Send to Dusty, Clean dust</small></th>
                     <td class="muted">🔒 Locked</td>
                     <td>Unlocked</td>
                   </tr>
@@ -2487,11 +2497,14 @@ a { color: inherit; }
             "&inputCurrency=" + encodeURIComponent(contract) + "&outputCurrency=ETH";
         }
 
+        function dexName() { return dexSel && dexSel.value === "cow" ? "CoW Swap" : "Uniswap"; }
         function refreshSwapLinks() {
           var links = grid.querySelectorAll("a[data-contract]");
           for (var i = 0; i < links.length; i++) {
             var u = swapUrl(links[i].getAttribute("data-contract"), links[i].getAttribute("data-slug"));
             if (u) links[i].href = u;
+            var sym = links[i].getAttribute("data-sym");
+            if (sym) { links[i].textContent = "⚡ Swap " + sym + " on " + dexName(); links[i].setAttribute("aria-label", "Swap " + sym + " on " + dexName() + ", opens in a new tab"); }
           }
         }
         if (dexSel) dexSel.addEventListener("change", refreshSwapLinks);
@@ -2680,20 +2693,22 @@ a { color: inherit; }
           if (r.status === "flag") foot.appendChild(el("span", "x-tok__warn", "⚠️ Don't interact"));
           tok.appendChild(foot);
 
-          var acts = el("div", "x-tok__acts");
+          // Instant swap: free for everyone, opens the DEX with this token pre-filled. Never locked.
           if (r.status !== "flag" && r.usd !== null && r.slug) {
             var key = r.native ? "ETH" : r.contract;
             var u = key ? swapUrl(key, r.slug) : "";
             if (u) {
-              var sw = el("a", "btn", "Swap →");
+              var sw = el("a", "btn x-swapnow", "⚡ Swap " + r.symbol + " on " + dexName());
               sw.href = u;
               sw.target = "_blank"; sw.rel = "noopener";
               sw.setAttribute("data-contract", key);
               sw.setAttribute("data-slug", r.slug);
-              sw.setAttribute("aria-label", "Swap " + r.symbol + " to ETH");
-              acts.appendChild(sw);
+              sw.setAttribute("data-sym", r.symbol);
+              sw.setAttribute("aria-label", "Swap " + r.symbol + " on " + dexName() + ", opens in a new tab");
+              tok.appendChild(sw);
             }
           }
+          var acts = el("div", "x-tok__acts");
           var dy = el("a", "btn", "♻️ Send to Dusty");
           dy.href = DUSTY;
           dy.target = "_blank"; dy.rel = "noopener";
