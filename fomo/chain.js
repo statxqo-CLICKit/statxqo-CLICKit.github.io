@@ -6,9 +6,9 @@ const ABI=['function priceOf(uint256) view returns (uint256)','function remainin
  'function mint(uint256,uint256) payable','function evolve(uint256,uint256)','function claimBonus()','function revealBonus(address)','function paused() view returns (bool)'];
 const ADDON={101:'Aura',102:'Neon Frame',103:'Star Boost',104:'Halo of Seven'};
 const $=s=>document.querySelector(s);
-let S={prices:{},left:{},bonusLeft:null,bonusMax:500,bal:{},target:0n,addon:0n,ready:false};
+let S={caps:{},prices:{},left:{},bonusLeft:null,bonusMax:500,bal:{},target:0n,addon:0n,ready:false};
 const net=()=>window.shopNet&&shopNet();
-const rd=()=>{const n=net();return n?new ethers.Contract(n.addr,ABI,new ethers.JsonRpcProvider(n.rpc,n.id,{staticNetwork:true})):null};
+let rpcI=0;const rd=()=>{const n=net();if(!n)return null;const u=[n.rpc,n.rpc2].filter(Boolean);return new ethers.Contract(n.addr,ABI,new ethers.JsonRpcProvider(u[rpcI%u.length],n.id,{staticNetwork:true}))};
 const fmt=w=>{const s=ethers.formatEther(w);return s};
 async function ensureChain(n){const cur=async()=>parseInt(await prov.request({method:'eth_chainId'}),16);if(await cur()===n.id)return;
  try{await prov.request({method:'wallet_switchEthereumChain',params:[{chainId:n.hex}]})}catch(e){if(e.code===4001)throw e;if(n.id===1)throw e;await prov.request({method:'wallet_addEthereumChain',params:[{chainId:n.hex,chainName:n.name,nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:[n.rpc],blockExplorerUrls:[n.exp]}]})}
@@ -19,8 +19,9 @@ function nftLink(n,id){return n.main?`https://opensea.io/assets/${n.os||'base'}/
 async function load(){const c=rd();if(!c)return;try{
   const ids=[1,2,3,4,5,6,7];const [p1,p3,p7,...rest]=await Promise.all([c.priceOf(1),c.priceOf(3),c.priceOf(7),...ids.map(i=>c.remaining(i)),c.bonusLeft(),c.bonusMax()]);
   S.prices={1:p1,3:p3,7:p7};ids.forEach((i,k)=>S.left[i]=rest[k]);S.bonusLeft=rest[7];S.bonusMax=rest[8];
+  if(!S.caps[1]){const cp=await Promise.all(ids.map(i=>c.capOf(i)));ids.forEach((i,k)=>S.caps[i]=cp[k])}
   if(acct){const a=[1,2,3,4,5,6,7,101,102,103,104];const b=await c.balanceOfBatch(a.map(()=>acct),a);a.forEach((i,k)=>S.bal[i]=b[k]);S.target=await c.bonusTarget(acct);S.addon=await c.bonusAddon(acct)}else{S.bal={};S.target=0n;S.addon=0n}
-  S.ready=true;render()}catch(e){console.warn('chain read',e)}}
+  S.ready=true;S.err=false;render()}catch(e){console.warn('chain read',e);rpcI++;S.err=true;render()}}
 function render(){const n=net();if(!n)return;
  // shop prices + caps from contract
  document.querySelectorAll('.mintb').forEach(b=>{const t=+b.dataset.t;if(S.prices[t]!=null){b.dataset.p=fmt(S.prices[t]);const pr=b.parentElement.querySelector('.price');if(pr)pr.innerHTML=`${fmt(S.prices[t])} ${n.main?'ETH':'test ETH'} + gas<br><span class="muted" style="font-size:11px">${S.left[t]!=null?S.left[t].toLocaleString()+' left':''}</span>`;if(S.left[t]===0n){b.disabled=true;b.textContent='Sold out'}}});
@@ -33,13 +34,22 @@ function render(){const n=net();if(!n)return;
   else if(!played){btn.disabled=true;btn.textContent='Play a free round first';msg.textContent=''}
   else if(S.bonusLeft===0n){btn.disabled=true;btn.textContent='All bonuses claimed'}
   else {btn.disabled=false;btn.textContent='Claim free bonus';msg.textContent='Gas only. No purchase needed.'}}
+ // gallery (public, no wallet needed)
+ const gg=$('#galGrid');if(gg){const os=n.main?`https://opensea.io/assets/${n.os||'base'}/${n.addr}`:'';const ob=$('#galOS');if(ob&&os){ob.href=os;ob.style.display='block'}
+  gg.innerHTML=[1,2,3,4,5,6,7].map(t=>{const cap=S.caps[t],lf=S.left[t];const minted=(cap!=null&&lf!=null)?(cap-lf):null;const pr=S.prices[t];
+   const act=pr?`<button class="btn sm galm" data-t="${t}" style="margin-top:4px">Mint ${fmt(pr)}</button>`:`<button class="btn sm ghost" onclick="go('evolve')" style="margin-top:4px">Evolve</button>`;
+   return `<div>${nftHTML(t)}<div class="muted center" style="font-size:11px;margin-top:4px">${TIERS[t].name}<br>${minted!=null?minted.toLocaleString()+' / '+cap.toLocaleString()+' minted':(S.err?'':'…')}</div>${act}<a class="btn sm ghost" style="display:block;text-align:center;text-decoration:none;margin-top:4px;font-size:11px;padding:6px" target="_blank" rel="noopener" href="${nftLink(n,t)}">View</a></div>`}).join('');
+  gg.querySelectorAll('.galm').forEach(b=>b.onclick=()=>window.mintCard(+b.dataset.t));
+  $('#galMeta').innerHTML=S.err&&!S.ready?`Couldn't reach ${n.name}. <button class="btn sm" style="width:auto;padding:6px 10px" onclick="chainUI.load()">Retry</button>`:'Every FOMO card, its supply, and how to get it. 1★, 3★ and 7★ mint at fixed prices; the rest are earned by evolving.'}
  // on-chain collection
- const g=$('#chainGrid');if(g){if(acct&&S.ready){const tot=Object.values(S.bal).reduce((a,b)=>a+b,0n);$('#chainMeta').innerHTML=`${tot} on-chain items in <span class="addr">${short(acct)}</span> on ${n.name}`;
-   g.innerHTML=[1,2,3,4,5,6,7].map(t=>nftHTML(t,Number(S.bal[t]||0n),S.bal[t]?'':'locked')).join('')+[101,102,103,104].filter(i=>S.bal[i]>0n).map(i=>`<div class="nft" style="--t1:#ffc531;--t2:#c04bff"><div style="aspect-ratio:36/38;display:grid;place-items:center;font-size:40px">✦</div><div class="lb"><b>ADD-ON</b> ${ADDON[i].toUpperCase()}</div></div>`).join('')}
-  else{$('#chainMeta').textContent='Connect a wallet to see cards you own on-chain.';g.innerHTML=''}}
+ const g=$('#chainGrid');if(g){if(acct&&S.ready){const tot=Object.values(S.bal).reduce((a,b)=>a+b,0n);$('#chainMeta').innerHTML=tot>0n?`${tot} on-chain items in <span class="addr">${short(acct)}</span> on ${n.name}`:`No FOMO cards in <span class="addr">${short(acct)}</span> yet. <button class="btn sm" style="width:auto;padding:6px 10px" onclick="go('shop')">Mint one</button>`;
+   g.innerHTML=[1,2,3,4,5,6,7].map(t=>{const b=Number(S.bal[t]||0n);return `<div>${nftHTML(t,b,b?'':'locked')}${b?`<button class="btn sm ownsell" data-t="${t}" style="margin-top:4px;padding:6px;font-size:12px">Sell</button>`:''}</div>`}).join('')+[101,102,103,104].filter(i=>S.bal[i]>0n).map(i=>`<div><div class="nft" style="--t1:#ffc531;--t2:#c04bff"><div style="aspect-ratio:36/38;display:grid;place-items:center;font-size:40px">✦</div><div class="lb"><b>ADD-ON</b> ${ADDON[i].toUpperCase()}</div></div><button class="btn sm ownsell" data-t="${i}" style="margin-top:4px;padding:6px;font-size:12px">Sell</button></div>`).join('');
+   g.querySelectorAll('.ownsell').forEach(b=>b.onclick=()=>{window.fomoSellPick=+b.dataset.t;go('market')})}
+  else if(acct){$('#chainMeta').textContent=S.err?'Couldn\'t reach the network. Retrying…':'Loading your cards…';g.innerHTML=''}
+  else{$('#chainMeta').innerHTML='Connect a wallet to see and sell the cards you own.'+cBtn();g.innerHTML=''}}
  // on-chain evolve
  const ev=$('#evoChain');if(ev){if(acct&&S.ready){ev.innerHTML=[1,2,3,4,5,6].map(t=>{const b=Number(S.bal[t]||0n);return `<div class="shopitem"><div class="info"><b>${t}★ ${TIERS[t].n}</b> ×${b}<br><span class="muted" style="font-size:12px">3 → 1× ${t+1}★ ${TIERS[t+1].n}</span></div><button class="btn sm evb" data-t="${t}" ${b>=3?'':'disabled'} style="width:auto;padding:8px 10px">Evolve</button></div>`}).join('');
-   ev.querySelectorAll('.evb').forEach(b=>b.onclick=()=>evolveChain(+b.dataset.t))}else ev.innerHTML=''}
+   ev.querySelectorAll('.evb').forEach(b=>b.onclick=()=>evolveChain(+b.dataset.t))}else ev.innerHTML=acct?'':cBtn()}
 }
 async function gasNote(bp,est){try{const f=await bp.getFeeData();const w=est*(f.maxFeePerGas||f.gasPrice||0n);return `≈ ${Number(ethers.formatEther(w)).toFixed(7)} ETH network gas`}catch(e){return 'plus network gas'}}
 function receipt(title,n,tx,id,extra=''){modal(`<h2 class="center">${title}</h2>${id<=7?`<div style="width:60%;margin:10px auto">${nftHTML(id)}</div>`:''}<p class="center">${extra}</p><div class="row" style="margin-top:12px"><a class="btn sm" style="text-align:center;text-decoration:none" target="_blank" href="${n.exp}/tx/${tx}">Transaction</a><a class="btn sm" style="text-align:center;text-decoration:none" target="_blank" href="${nftLink(n,id)}">View NFT</a></div><button class="btn sm ghost" style="margin-top:10px" onclick="closeModal()">Close</button>`)}
@@ -58,4 +68,4 @@ async function bonus(){if(!acct){openConnect();return}let ctx;try{ctx=await sign
  }catch(e){toast('Bonus cancelled or failed');await load()}}
 $('#bonusBtn')&&($('#bonusBtn').onclick=bonus);
 window.chainUI={render,load};
-let last=null;setInterval(()=>{if(net()&&acct!==last){last=acct;load()}},1500);setInterval(()=>net()&&load(),30000);
+let last=0;setInterval(()=>{if(net()&&acct!==last){last=acct;load()}},1500);setInterval(()=>net()&&load(),30000);

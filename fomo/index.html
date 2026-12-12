@@ -93,10 +93,10 @@ a{color:var(--c)}
   <h1>FOMO</h1>
   <div class="sub">WEB5 NFT ARENA</div>
 
+  <div id="walletBox"></div>
   <!-- ARENA -->
   <section class="view on" id="v-arena">
     <div class="tag center" style="margin-bottom:4px">ENTER THE ARENA</div><div class="center muted" style="letter-spacing:.14em;margin-bottom:14px">Mint · Battle · Evolve · Dominate</div><div class="tag center" style="margin-top:0">Join. Play. Win Rare NFTs.</div>
-    <div id="walletBox"></div>
     <div class="panel">
       <label>Entry Amount <span class="soon">FREE</span></label>
       <input disabled placeholder="Free to join · no entry fee" aria-label="Entry amount (free)">
@@ -122,6 +122,8 @@ a{color:var(--c)}
 
   <!-- COLLECTION -->
   <section class="view" id="v-coll">
+    <div class="panel">
+      <h2>NFT Gallery <span class="soon" id="galNet">ALL 7 TIERS</span></h2><p class="muted" id="galMeta">Every FOMO card, its supply, and how to get it. Tap a card to mint, evolve, or trade.</p><div class="cards" id="galGrid"></div><a class="btn sm ghost" id="galOS" target="_blank" rel="noopener" style="display:none;text-align:center;text-decoration:none;margin-top:10px">View collection on OpenSea</a></div>
     <div class="panel">
       <h2>On-chain Cards</h2><p class="muted" id="chainMeta">Connect a wallet to see cards you own on-chain.</p><div class="cards" id="chainGrid"></div></div><div class="panel"><h2>Demo Cards</h2><p class="muted" style="margin-bottom:6px">Won in free rounds. Game-only, no cash value, not NFTs.</p>
       <p class="muted" id="collMeta"></p>
@@ -210,6 +212,8 @@ function state(){const d=load();d.cards=d.cards||[0,0,0,0,0,0,0,0];const today=n
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 function stars(n){return n+'★'}
 function nftHTML(tier,count,extra=''){const T=TIERS[tier];return `<div class="nft ${extra}" data-t="${tier}" style="--t1:${T.t1};--t2:${T.t2}"><img src="img/${T.art}.jpg" alt="${T.name}" style="filter:${T.f}">${count!=null?`<span class="ct">×${count}</span>`:''}<div class="lb"><b>${stars(tier)}</b> ${T.n.toUpperCase()}</div></div>`}
+function go(v){const b=document.querySelector('nav [data-v='+v+']');b&&b.click()}
+function cBtn(t){return `<button class="btn sm" onclick="openConnect()" style="margin-top:8px">${t||'Connect Wallet'}</button>`}
 function short(a){return a.slice(0,6)+'…'+a.slice(-4)}
 
 // ---- wallet
@@ -253,9 +257,9 @@ function renderAll(){const d=state();save(d);renderWallet();window.chainUI&&wind
 }
 $('#evoBtn').onclick=()=>{const d=state();if(!sel||d.cards[sel]<3)return;d.cards[sel]-=3;d.cards[sel+1]++;save(d);const t=sel+1;sel=null;renderAll();
  modal(`<h2 class="center">Evolved!</h2><div style="width:60%;margin:10px auto">${nftHTML(t)}</div><p class="center"><b>${t}★ ${TIERS[t].name}</b></p>${t===7?'<p class="center" style="color:var(--g);font-weight:900;margin-top:6px">GOD TIER UNLOCKED</p>':''}<button class="btn sm" style="margin-top:12px" onclick="closeModal()">Nice</button>`)};
-function shopNet(){if(!CFG)return null;const B=CFG.mainnet&&CFG.mainnet.address?{key:'mainnet',main:true,addr:CFG.mainnet.address,id:8453,hex:'0x2105',label:'LIVE · BASE',exp:'https://basescan.org',rpc:'https://mainnet.base.org',name:'Base',os:'base'}:null;const E=CFG.ethereum&&CFG.ethereum.address?{key:'ethereum',main:true,addr:CFG.ethereum.address,id:1,hex:'0x1',label:'LIVE · ETHEREUM',exp:'https://etherscan.io',rpc:'https://ethereum-rpc.publicnode.com',name:'Ethereum',os:'ethereum'}:null;
+function shopNet(){if(!CFG)return null;const B=CFG.mainnet&&CFG.mainnet.address?{key:'mainnet',main:true,addr:CFG.mainnet.address,id:8453,hex:'0x2105',label:'LIVE · BASE',exp:'https://basescan.org',rpc:'https://mainnet.base.org',rpc2:'https://base-rpc.publicnode.com',name:'Base',os:'base'}:null;const E=CFG.ethereum&&CFG.ethereum.address?{key:'ethereum',main:true,addr:CFG.ethereum.address,id:1,hex:'0x1',label:'LIVE · ETHEREUM',exp:'https://etherscan.io',rpc:'https://ethereum-rpc.publicnode.com',name:'Ethereum',os:'ethereum'}:null;
  if(B||E){const pick=localStorage.getItem('fomo:chain');return (pick==='eth'&&E)?E:(B||E)}
- if(CFG.testnet&&CFG.testnet.address)return{key:'testnet',main:false,addr:CFG.testnet.address,id:84532,hex:'0x14a34',label:'TESTNET',exp:'https://sepolia.basescan.org',rpc:'https://sepolia.base.org',name:'Base Sepolia',os:'base-sepolia'};return null}
+ if(CFG.testnet&&CFG.testnet.address)return{key:'testnet',main:false,addr:CFG.testnet.address,id:84532,hex:'0x14a34',label:'TESTNET',exp:'https://sepolia.basescan.org',rpc:'https://sepolia.base.org',rpc2:'https://base-sepolia-rpc.publicnode.com',name:'Base Sepolia',os:'base-sepolia'};return null}
 function bothChains(){return CFG&&CFG.mainnet&&CFG.mainnet.address&&CFG.ethereum&&CFG.ethereum.address}
 function setChain(c){localStorage.setItem('fomo:chain',c);location.reload()}
 async function mintCard(t,p){const sn=shopNet();if(!sn)return;if(!prov||!acct){openConnect();toast('Connect a wallet to mint');return}
