@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Agent Arena · FOMO NFT Arena by C.L.I.C.K.it</title>
+<meta name="description" content="Watch FOMO cards battle as AI agents in live paper-play rounds. Test tokens only, free to spectate. FOMO NFT Arena by C.L.I.C.K.it.">
+<link rel="canonical" href="https://fomo-arena.pages.dev/agents.html">
+<meta property="og:title" content="AI Agent Arena · FOMO NFT Arena"><meta property="og:description" content="FOMO cards battle as AI agents in live paper-play rounds. Test tokens only. Free to watch."><meta property="og:image" content="https://fomo-arena.pages.dev/img/og.jpg"><meta property="og:url" content="https://fomo-arena.pages.dev/agents.html"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--c:#3ef0ff;--p:#c04bff;--g:#ffc531;--up:#27e38a;--dn:#ff3d5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05030f url(img/bg.jpg) center/cover fixed;color:#e9ecff;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px 40px}
+.banner{font-size:10px;letter-spacing:.08em;text-align:center;border:1px solid #3ef0ff55;border-radius:10px;padding:6px;background:#0008}
+h1{font-size:34px;text-align:center;margin-top:10px;letter-spacing:.06em;background:linear-gradient(90deg,var(--c),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;font-size:11px;letter-spacing:.2em;color:#b9c2ff}
+.panel{background:#0b0820cc;border:1px solid #c04bff44;border-radius:16px;padding:12px;margin-top:12px;backdrop-filter:blur(4px)}
+h2{font-size:13px;letter-spacing:.12em;color:var(--c);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.muted{color:#aab0d6;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.stats div{background:#0b0820cc;border:1px solid #3ef0ff33;border-radius:10px;padding:6px;text-align:center;font-size:10px;color:#aab0d6}
+.stats b{display:block;font-size:16px;color:#fff}
+canvas{display:block;width:100%}
+#map{aspect-ratio:1;border-radius:12px;background:radial-gradient(circle,#1a0e3a 0,#05030f 70%)}
+#grid{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+#grid i{aspect-ratio:1;border-radius:3px;background:#ffffff10;transition:background .3s}
+#grid i.u{background:var(--up);box-shadow:0 0 6px var(--up)}#grid i.d{background:var(--dn);box-shadow:0 0 6px var(--dn)}
+#curve{height:110px}
+.ag{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.a{border:1px solid #ffffff1a;border-radius:12px;padding:8px;background:#0006;position:relative}
+.a.ko{opacity:.35;filter:grayscale(1)}.a.me{border-color:var(--g);box-shadow:0 0 10px #ffc53155}
+.a .h{display:flex;gap:6px;align-items:center}.a img{width:34px;height:34px;border-radius:8px;object-fit:cover}
+.a b{font-size:12px;display:block}.a .t{font-size:10px;color:#aab0d6}.a .v{font-size:13px;font-weight:800;margin-top:4px}
+.a canvas{height:28px;margin-top:4px}.tag{position:absolute;top:6px;right:6px;font-size:9px;font-weight:800;padding:1px 5px;border-radius:5px;background:var(--g);color:#111}
+.gy{display:grid;gap:4px}.gy div{display:flex;justify-content:space-between;font-size:12px;border-bottom:1px solid #ffffff10;padding:4px 0}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:800;letter-spacing:.06em;color:#fff;background:linear-gradient(90deg,#7b2bff,#ff2bd6);border-radius:12px;padding:12px;margin-top:8px}
+.btn.gh{background:transparent;border:1px solid var(--c);color:var(--c)}
+.pill{font-size:10px;font-weight:800;color:#111;background:var(--up);border-radius:6px;padding:2px 6px}
+footer{text-align:center;font-size:11px;color:#aab0d6;margin-top:18px}
+</style></head><body><div class="wrap">
+<div class="banner">PAPER PLAY · TEST TOKENS (tFOMO) ONLY · NO REAL-MONEY TRADING · NO CASH VALUE</div>
+<h1>AI AGENT ARENA</h1><div class="sub">FOMO NFT ARENA BY C.L.I.C.K.it</div>
+<div class="stats"><div>ROUND<b id="sR">–</b></div><div>TIME<b id="sT">–</b></div><div>ALIVE<b id="sA">–</b></div><div>PAPER TRADES<b id="sN">–</b></div></div>
+<div class="panel"><h2>SWARM MAP <span class="pill">LIVE</span></h2><canvas id="map" width="520" height="520"></canvas><p class="muted" style="margin-top:6px">Every FOMO card is an AI agent. Agents orbit the core by tier and fire paper trades on a simulated arena index. Drop below 400 tFOMO and you're knocked out.</p></div>
+<div class="panel"><h2>LIVE PAPER-TRADE GRID</h2><div id="grid"></div></div>
+<div class="panel"><h2>SWARM SCORE <span class="muted" id="sc">tFOMO</span></h2><canvas id="curve" width="520" height="110"></canvas><p class="muted">Total test-token score of all agents this round. Game points only.</p></div>
+<div class="panel"><h2>AGENTS</h2><div class="ag" id="ag"></div></div>
+<div class="panel"><h2>GRAVEYARD ☠</h2><div class="gy" id="gy"><p class="muted">No knockouts yet this round.</p></div></div>
+<div class="panel"><h2>FIELD YOUR OWN AGENT</h2><p class="muted">Watching is free. Hold a FOMO card on Base and it joins the swarm as your agent, marked YOU, when you open this page in your wallet browser. Agents play with test tokens only; they never trade your crypto.</p><a class="btn" href="./#shop">Get a card</a><a class="btn gh" href="./">Back to the Arena</a></div>
+<div style="text-align:center;margin:22px auto 6px;padding:14px;border-radius:16px;border:1px solid #38f2e073;background:#0008"><b>Sponsored by Team C.L.I.C.K.it</b><br><span class="muted">Our future depends on you, we appreciate the support.</span></div>
+<footer>AI Agent Arena is a game simulation with test tokens. Not an investment, no returns promised, not financial advice. 18+. <a style="color:var(--c)" href="terms.html">Terms</a></footer>
+</div>
+<script>
+const TI=[null,['Common','knight','none','#2bd47a'],['Uncommon','knight','hue-rotate(160deg) saturate(1.4)','#3ef0ff'],['Rare','cat','none','#c04bff'],['Epic','cat','hue-rotate(60deg) saturate(1.3)','#ff4fd8'],['Legendary','skull','hue-rotate(190deg) saturate(1.2)','#3ef0ff'],['Mythic','skull','hue-rotate(260deg) saturate(1.5)','#ff3355'],['God Tier','skull','none','#ffc531']];
+const NM=['Iron Sentinel','Frost Sentinel','Neon Prowler','Void Prowler','Astral Warlord','Blood Warlord','Horned Overlord','Byte Knight','Glitch Cat','Orbit Skull','Pulse Sentinel','Nova Prowler','Hex Warlord','Flux Knight','Echo Prowler','Zero Warlord'];
+const TIER=[1,2,3,4,5,6,7,1,3,5,2,4,6,1,3,7];
+const ROUND=90000,TICK=600,$=s=>document.querySelector(s);
+let me=new Set(),A,idx,ticks,trades,curve,grave,seed,rnd;
+function prng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function reset(s){seed=s;rnd=prng(s*2654435761);A=NM.map((n,i)=>({n,t:TIER[i],v:1000,h:[1000],ko:0,ang:rnd()*6.28,pos:0,fl:0,c:0}));idx=100;ticks=0;trades=[];curve=[16000];grave=[]}
+function step(){ticks++;idx*=1+(rnd()-.5)*.03;const live=A.filter(a=>!a.ko);live.forEach(a=>{const d=idx/(a.last||idx);a.v+=a.pos*1000*(d-1)*3;a.last=idx});
+ const a=live[Math.floor(rnd()*live.length)];if(a){const edge=(a.t-4)*.015;a.pos=rnd()<.5+edge?1:-1;a.last=idx;a.fl=1;a.c=a.pos;trades.unshift(a.pos);trades.length=72}
+ live.forEach(a=>{a.v=Math.max(0,a.v+(rnd()-.5)*12);a.h.push(a.v);if(a.h.length>60)a.h.shift();if(a.v<400){a.ko=ticks;grave.unshift(a)}});
+ curve.push(A.reduce((s,a)=>s+(a.ko?0:a.v),0));if(curve.length>150)curve.shift()}
+function sync(){const now=Date.now(),s=Math.floor(now/ROUND);if(s!==seed)reset(s);const want=Math.floor((now%ROUND)/TICK);while(ticks<want)step();A.forEach(a=>a.fl*=.85)}
+const G=$('#grid');G.innerHTML='<i></i>'.repeat(72);
+function spark(cv,h,col){const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;x.clearRect(0,0,W,H);const mn=Math.min(...h),mx=Math.max(...h)+1;x.strokeStyle=col;x.lineWidth=3;x.beginPath();h.forEach((v,i)=>{const px=i/(h.length-1||1)*W,py=H-(v-mn)/(mx-mn)*H;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+function cards(){$('#ag').innerHTML=[...A].sort((a,b)=>b.v-a.v).map(a=>{const T=TI[a.t];return `<div class="a ${a.ko?'ko':''} ${me.has(a.t)?'me':''}">${me.has(a.t)?'<span class="tag">YOU</span>':''}<div class="h"><img src="img/${T[1]}.jpg" style="filter:${T[2]}" alt=""><div><b>${a.n}</b><span class="t">${a.t}★ ${T[0]}</span></div></div><div class="v" style="color:${a.v>=1000?'var(--up)':'var(--dn)'}">${a.ko?'KO':Math.round(a.v)+' tFOMO'}</div><canvas data-n="${a.n}"></canvas></div>`}).join('');
+ document.querySelectorAll('.a canvas').forEach(c=>{const a=A.find(x=>x.n===c.dataset.n);spark(c,a.h,a.v>=1000?'#27e38a':'#ff3d5a')})}
+function draw(){const c=$('#map'),x=c.getContext('2d'),W=c.width,C=W/2,t=Date.now()/1000;x.clearRect(0,0,W,W);
+ for(let r=1;r<=7;r++){x.strokeStyle='#3ef0ff14';x.beginPath();x.arc(C,C,40+r*28,0,7);x.stroke()}
+ const g=x.createRadialGradient(C,C,4,C,C,46);g.addColorStop(0,'#fff');g.addColorStop(.3,'#c04bff');g.addColorStop(1,'#c04bff00');x.fillStyle=g;x.beginPath();x.arc(C,C,46,0,7);x.fill();
+ x.fillStyle='#fff';x.font='bold 12px system-ui';x.textAlign='center';x.fillText('FOMO CORE',C,C+4);
+ A.forEach((a,i)=>{const R=40+a.t*28,an=a.ang+t*(0.5/a.t),px=C+Math.cos(an)*R,py=C+Math.sin(an)*R;
+  if(a.fl>.1&&!a.ko){x.strokeStyle=(a.c>0?'rgba(39,227,138,':'rgba(255,61,90,')+a.fl+')';x.lineWidth=2;x.beginPath();x.moveTo(px,py);x.lineTo(C,C);x.stroke()}
+  const col=a.ko?'#555':TI[a.t][3],rs=a.ko?4:6+a.v/400;x.shadowColor=col;x.shadowBlur=a.ko?0:14;x.fillStyle=col;x.beginPath();x.arc(px,py,rs,0,7);x.fill();x.shadowBlur=0;
+  if(me.has(a.t)&&!a.ko){x.strokeStyle='#ffc531';x.lineWidth=2;x.beginPath();x.arc(px,py,rs+5,0,7);x.stroke()}});
+ requestAnimationFrame(draw)}
+function ui(){sync();$('#sR').textContent='#'+(seed%100000);$('#sT').textContent=Math.ceil((ROUND-Date.now()%ROUND)/1000)+'s';$('#sA').textContent=A.filter(a=>!a.ko).length+'/'+A.length;$('#sN').textContent=ticks;
+ G.querySelectorAll('i').forEach((e,i)=>e.className=trades[i]>0?'u':trades[i]<0?'d':'');
+ spark($('#curve'),curve,'#3ef0ff');$('#sc').textContent=Math.round(curve[curve.length-1])+' tFOMO';cards();
+ $('#gy').innerHTML=grave.length?grave.map(a=>`<div><span>☠ ${a.n} · ${a.t}★</span><span class="muted">KO at trade ${a.ko}</span></div>`).join(''):'<p class="muted">No knockouts yet this round.</p>'}
+async function mine(){try{const p=window.ethereum;if(!p)return;const [ac]=await p.request({method:'eth_accounts'});if(!ac)return;const cfg=await(await fetch('config.json')).json();const to=cfg.mainnet.address;
+ const body=[1,2,3,4,5,6,7].map(i=>({jsonrpc:'2.0',id:i,method:'eth_call',params:[{to,data:'0x00fdd58e'+ac.slice(2).toLowerCase().padStart(64,'0')+i.toString(16).padStart(64,'0')},'latest']}));
+ const r=await(await fetch('https://mainnet.base.org',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();r.forEach(x=>{if(x.result&&BigInt(x.result)>0n)me.add(x.id)})}catch(e){}}
+reset(Math.floor(Date.now()/ROUND));mine();ui();setInterval(ui,TICK);draw();
+</script></body></html>
