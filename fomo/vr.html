@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FOMO Frontline VR · FOMO NFT Arena by C.L.I.C.K.it</title>
+<meta name="description" content="Step inside the FOMO arena in 3D. Look around with your phone or a VR headset. Free to play.">
+<meta property="og:title" content="FOMO Frontline VR"><meta property="og:image" content="https://fomo-arena.pages.dev/img/og.jpg"><meta property="og:url" content="https://fomo-arena.pages.dev/vr.html">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#05030f;color:#e9ecff;font:14px system-ui,sans-serif}
+#hud{position:fixed;left:0;right:0;top:0;padding:10px;text-align:center;pointer-events:none}
+#hud h1{margin:4px 0 0;font-size:24px;letter-spacing:.1em;background:linear-gradient(90deg,#3ef0ff,#c04bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #c04bff)}
+#hud p{margin:2px 0;font-size:11px;color:#aab0d6}
+#bar{position:fixed;left:10px;right:10px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button,a.b{border:1px solid #3ef0ff;background:#0b0820ee;color:#3ef0ff;border-radius:12px;padding:12px;font-weight:800;font-size:12px;text-align:center;text-decoration:none;letter-spacing:.05em}
+a.cta{grid-column:1/3;background:linear-gradient(90deg,#7b2bff,#ff2bd6);color:#fff;border:0}
+#sc{position:fixed;right:10px;top:76px;font-weight:800;color:#ffc531;text-shadow:0 0 10px #ffc531}
+#sp{position:fixed;left:0;right:0;bottom:118px;text-align:center;font-size:10px;color:#aab0d6;pointer-events:none}
+</style></head><body>
+<div id="hud"><h1>FOMO FRONTLINE VR</h1><p>Look around · tap the glowing orbs · game points only</p></div>
+<div id="sc">0 pts</div>
+<div id="sp">Sponsored by Team C.L.I.C.K.it · Our future depends on you, we appreciate the support.<br>Free to play. Points have no cash value. Not an investment.</div>
+<div id="bar"><button id="look">📱 MOTION LOOK</button><button id="vr">🥽 ENTER VR</button><button id="mx">🎧 TRANCE</button><a class="b" href="agents.html">🤖 AGENT ARENA</a><a class="b cta" href="./#shop">⚡ MINT A CARD TO ENTER ⚡</a></div>
+<script src="music.js"></script>
+<script type="module">
+import * as THREE from 'https://esm.sh/three@0.160.0';
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.xr.enabled=true;document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.fog=new THREE.FogExp2(0x05030f,.035);
+const C=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,200);C.position.set(0,1.6,0);
+S.add(new THREE.AmbientLight(0x6a4aff,.6));
+// stars
+const sg=new THREE.BufferGeometry(),sp=[];for(let i=0;i<1500;i++){const r=60+Math.random()*60,t=Math.random()*6.28,p=Math.acos(2*Math.random()-1);sp.push(r*Math.sin(p)*Math.cos(t),r*Math.cos(p),r*Math.sin(p)*Math.sin(t))}
+sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));S.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.25})));
+// neon floor grid + rings
+const grid=new THREE.GridHelper(80,40,0xc04bff,0x3ef0ff);grid.material.transparent=true;grid.material.opacity=.35;S.add(grid);
+const rings=[];[6,10,14].forEach((r,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,.05,8,96),new THREE.MeshBasicMaterial({color:[0x3ef0ff,0xc04bff,0xffc531][i]}));m.rotation.x=Math.PI/2;m.position.y=.05+i*.01;S.add(m);rings.push(m)});
+// core
+const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.4,1),new THREE.MeshBasicMaterial({color:0xc04bff,wireframe:true}));core.position.set(0,4,-12);S.add(core);
+const glow=new THREE.Mesh(new THREE.SphereGeometry(.9,24,24),new THREE.MeshBasicMaterial({color:0xffffff}));glow.position.copy(core.position);S.add(glow);
+// card monoliths
+const L=new THREE.TextureLoader(),art=['knight','knight','cat','cat','skull','skull','skull'],col=[0x2bd47a,0x3ef0ff,0xc04bff,0xff4fd8,0x3ef0ff,0xff3355,0xffc531];
+const cards=[];for(let i=0;i<7;i++){const a=i/7*Math.PI*2,g=new THREE.Group();
+ const tex=L.load('img/'+art[i]+'.jpg');tex.colorSpace=THREE.SRGBColorSpace;
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.9),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+ const fr=new THREE.Mesh(new THREE.PlaneGeometry(2,2.1),new THREE.MeshBasicMaterial({color:col[i],side:THREE.DoubleSide}));fr.position.z=-.01;
+ g.add(fr,pl);g.position.set(Math.sin(a)*9,2.4,-Math.cos(a)*9);g.lookAt(0,2.4,0);S.add(g);cards.push(g)}
+// orbs
+const orbs=[];function orb(){const c=col[Math.floor(Math.random()*7)],m=new THREE.Mesh(new THREE.SphereGeometry(.35,16,16),new THREE.MeshBasicMaterial({color:c}));
+ const a=Math.random()*6.28,r=4+Math.random()*6;m.position.set(Math.sin(a)*r,1+Math.random()*3,-Math.cos(a)*r);m.userData.v=Math.random()*2;S.add(m);orbs.push(m)}
+for(let i=0;i<10;i++)orb();
+let pts=0;const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
+function hit(x,y){v2.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(v2,C);const h=ray.intersectObjects(orbs)[0];if(h){S.remove(h.object);orbs.splice(orbs.indexOf(h.object),1);pts+=10;document.getElementById('sc').textContent=pts+' pts';orb()}}
+// controls: drag look + gyro
+let yaw=0,pitch=0,drag=null,gyro=false,q0=null;
+R.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0}});
+addEventListener('pointermove',e=>{if(!drag||gyro)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.005));drag.x=e.clientX;drag.y=e.clientY});
+addEventListener('pointerup',e=>{if(drag&&drag.m<10)hit(e.clientX,e.clientY);drag=null});
+const zee=new THREE.Vector3(0,0,1),eu=new THREE.Euler(),q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));let ori=null;
+function onOri(e){ori=e}
+document.getElementById('look').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')return}addEventListener('deviceorientation',onOri);gyro=!gyro;document.getElementById('look').textContent=gyro?'✋ DRAG LOOK':'📱 MOTION LOOK'}catch(e){}};
+document.getElementById('mx').onclick=e=>{e.target.textContent=fomoMusic.toggle()?'⏸ TRANCE':'🎧 TRANCE'};
+const vb=document.getElementById('vr');
+if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){vb.textContent='🥽 VR: HEADSET ONLY';vb.disabled=true}})}else{vb.textContent='🥽 VR: HEADSET ONLY';vb.disabled=true}
+vb.onclick=async()=>{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});R.xr.setSession(s);
+ const ctl=R.xr.getController(0);ctl.addEventListener('select',()=>{const m=new THREE.Matrix4().extractRotation(ctl.matrixWorld);ray.ray.origin.setFromMatrixPosition(ctl.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(m);const h=ray.intersectObjects(orbs)[0];if(h){S.remove(h.object);orbs.splice(orbs.indexOf(h.object),1);pts+=10;orb()}});S.add(ctl)};
+addEventListener('resize',()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+const clk=new THREE.Clock();
+R.setAnimationLoop(()=>{const t=clk.getElapsedTime();
+ if(!R.xr.isPresenting){if(gyro&&ori&&ori.alpha!=null){eu.set(THREE.MathUtils.degToRad(ori.beta),THREE.MathUtils.degToRad(ori.alpha),-THREE.MathUtils.degToRad(ori.gamma),'YXZ');C.quaternion.setFromEuler(eu);C.quaternion.multiply(q1);C.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(zee,-THREE.MathUtils.degToRad(screen.orientation?screen.orientation.angle:0)))}
+  else{C.rotation.set(pitch,yaw,0,'YXZ')}}
+ core.rotation.y=t*.6;core.rotation.x=t*.3;const s=1+Math.sin(t*3)*.15;glow.scale.set(s,s,s);
+ rings.forEach((r,i)=>r.rotation.z=t*(.2+i*.1)*(i%2?1:-1));
+ cards.forEach((c,i)=>c.position.y=2.4+Math.sin(t*1.5+i)*.2);
+ orbs.forEach(o=>{o.position.y+=Math.sin(t*2+o.userData.v)*.004});
+ grid.position.z=(t*2)%2;R.render(S,C)});
+</script></body></html>
