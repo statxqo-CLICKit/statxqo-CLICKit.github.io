@@ -62,7 +62,7 @@ footer{font-size:11px;color:var(--mut);text-align:center;margin-top:12px;line-he
 .c.r{color:#d0103a}.c.sm{width:26px;height:36px;font-size:12px}
 .c.back{background:linear-gradient(135deg,var(--pink),#5b16c9);border:1px solid #fff3}
 .c.win{outline:2px solid var(--gold);box-shadow:0 0 10px var(--gold)}
-.msg{text-align:center;min-height:22px;margin-top:8px;font-weight:700}
+.msg{text-align:center;min-height:22px;margin-top:22px;font-weight:700}
 .ctrl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
 .ctrl .btn{padding:14px 6px}
 .raise{display:flex;align-items:center;gap:8px;margin-top:8px}
@@ -295,7 +295,7 @@ function bot(i){if(!G||G.done)return;const p=G.P[i],call=G.cur-p.bet,pot=potSize
  if(r<.03*ag)return doAct(i,'call');
  return doAct(i,'fold')}
 function showCtrl(on){const p=G.P[0];$('controls').style.opacity=on?1:.35;['bFold','bCall','bRaise','bAll'].forEach(b=>$(b).disabled=!on);$('rng').disabled=!on;
- if(!on)return;const call=G.cur-p.bet;$('bCall').textContent=call>0?'Call '+fmt(Math.min(call,p.chips)):'Check';
+ if(!on){if(!G.done)$('msg').textContent='';return}const call=G.cur-p.bet;$('bCall').textContent=call>0?'Call '+fmt(Math.min(call,p.chips)):'Check';
  const mn=Math.min(G.cur+G.minR,p.bet+p.chips),mx=p.bet+p.chips;$('rng').min=mn;$('rng').max=mx;$('rng').value=Math.min(mx,Math.max(mn,G.cur+Math.round(potSize()*.6)));$('bRaise').disabled=mx<=G.cur;upR();
  $('msg').textContent='Your move'}
 function upR(){$('bRaise').textContent='Raise to '+fmt(+$('rng').value)}
@@ -318,7 +318,7 @@ function finish(){
    $('bbt').innerHTML=`${lo.n}'s ${CATN[catOf(lo.res.v)]} lost to ${wi.n}'s ${CATN[catOf(wi.res.v)]}.<br><br>Jackpot of <b class="chips">${fmt(jp)}</b> play chips split: 50% loser, 25% winner, 25% table.${mine?`<br><br>You got <b class="chips">${fmt(mine)}</b> play chips.`:''}`;
    setTimeout(()=>$('bbm').style.display='flex',700)}}
  save();render(true);$('msg').innerHTML=lines.join('<br>');showCtrl(false);$('controls').style.opacity=.35;$('bNext').style.display='block'}
-const POS=[[50,92],[8,64],[14,18],[50,5],[86,18],[92,64]];
+const POS=[[50,84],[8,64],[14,18],[50,5],[86,18],[92,64]];
 function render(show){const P=G.P;let h='';
  P.forEach((p,i)=>{const [x,y]=POS[i];const reveal=p.h||(show&&!p.fold&&live().length>1);
   const wc=p.res&&p.win?p.res.c:[];
