@@ -85,6 +85,12 @@ footer{font-size:11px;color:var(--mut);text-align:center;margin-top:12px;line-he
 </header>
 
 <div id="lobby">
+  <div class="panel" style="border-color:#ff3b6b;text-align:center">
+    <div class="ts">🎄 CHRISTMAS DAY FREEROLL · FIRST TOURNAMENT</div>
+    <div class="amt" id="xcd" style="font-size:26px">--</div>
+    <div class="ts">Dec 25, 12:00 PM PT · free entry, play chips only · winner earns the Champion badge (bragging rights, no cash value)</div>
+    <a class="btn p" style="margin-top:8px;display:inline-block" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Bad%20Beat%20Poker%20Christmas%20Freeroll&dates=20261225T200000Z/20261225T230000Z&details=Free%20to%20play%20at%20https%3A%2F%2Fbadbeat-poker.pages.dev&location=https%3A%2F%2Fbadbeat-poker.pages.dev">Remind me</a>
+  </div>
   <div class="panel jack">
     <div class="ts">BAD BEAT JACKPOT (play chips)</div>
     <div class="amt" id="jp">0</div>
@@ -330,5 +336,6 @@ function render(show){const P=G.P;let h='';
  $('felt').innerHTML=`<div class="board">${G.board.map(c=>cardHTML(c,0,wcb.includes(c))).join('')}</div><div class="pot">Pot ${fmt(potSize())}</div>`+h}
 draw();
 </script>
+<script>(function(){var t=Date.UTC(2026,11,25,20,0,0);function f(){var d=t-Date.now(),e=document.getElementById('xcd');if(!e)return;if(d<=0){e.textContent='LIVE NOW';return;}var D=Math.floor(d/864e5),H=Math.floor(d/36e5)%24,M=Math.floor(d/6e4)%60,S=Math.floor(d/1e3)%60;e.textContent=D+'d '+H+'h '+M+'m '+S+'s';}f();setInterval(f,1000);})();</script>
 </body>
 </html>
