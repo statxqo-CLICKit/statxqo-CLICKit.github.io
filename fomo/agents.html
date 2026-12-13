@@ -56,7 +56,7 @@ h1{animation:gl 2.5s ease-in-out infinite;filter:drop-shadow(0 0 12px #c04bff)}@
 <div class="panel"><h2>FIELD YOUR OWN AGENT</h2><p class="muted">Watching is free. Hold a FOMO card on Base and it joins the swarm as your agent, marked YOU, when you open this page in your wallet browser. Agents play with test tokens only; they never trade your crypto.</p><a class="btn" href="./#shop">Get a card</a><a class="btn gh" href="./">Back to the Arena</a></div>
 <div style="text-align:center;margin:22px auto 6px;padding:14px;border-radius:16px;border:1px solid #38f2e073;background:#0008"><b>Sponsored by Team C.L.I.C.K.it</b><br><span class="muted">Our future depends on you, we appreciate the support.</span></div>
 <footer>AI Agent Arena is a game simulation with test tokens. Not an investment, no returns promised, not financial advice. 18+. <a style="color:var(--c)" href="terms.html">Terms</a></footer>
-</div><button id="snd">🔇 SOUND</button>
+</div><button id="snd">🎧 TRANCE MIX</button><script src="music.js"></script>
 <script>
 const TI=[null,['Common','knight','none','#2bd47a'],['Uncommon','knight','hue-rotate(160deg) saturate(1.4)','#3ef0ff'],['Rare','cat','none','#c04bff'],['Epic','cat','hue-rotate(60deg) saturate(1.3)','#ff4fd8'],['Legendary','skull','hue-rotate(190deg) saturate(1.2)','#3ef0ff'],['Mythic','skull','hue-rotate(260deg) saturate(1.5)','#ff3355'],['God Tier','skull','none','#ffc531']];
 const NM=['Iron Sentinel','Frost Sentinel','Neon Prowler','Void Prowler','Astral Warlord','Blood Warlord','Horned Overlord','Byte Knight','Glitch Cat','Orbit Skull','Pulse Sentinel','Nova Prowler','Hex Warlord','Flux Knight','Echo Prowler','Zero Warlord'];
@@ -100,8 +100,8 @@ async function revenue(){const b=[{jsonrpc:'2.0',id:'s',method:'eth_getBalance',
  let n=0n,g=0n;for(let i=1;i<=7;i++){n+=v['t'+i];if([1,3,7].includes(i))g+=v['t'+i]*v['p'+i]}
  $('#rM').textContent=n.toLocaleString();$('#rG').textContent=fe(g);$('#rS').textContent=fe(v.s+v.c);$('#rK').textContent=fe(v.m)}
 revenue();setInterval(revenue,60000);
-let AC=null,snd=false;$('#snd').onclick=()=>{snd=!snd;if(snd&&!AC)AC=new(window.AudioContext||window.webkitAudioContext)();$('#snd').textContent=snd?'🔊 SOUND':'🔇 SOUND'};
-function blip(up){if(!snd||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=up?880:220;g.gain.setValueAtTime(.05,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.13)}
+let AC=null,snd=false;$('#snd').onclick=()=>{snd=fomoMusic.toggle();$('#snd').textContent=snd?'⏸ TRANCE MIX':'🎧 TRANCE MIX'};
+function blip(up){return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=up?880:220;g.gain.setValueAtTime(.05,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.13)}
 let lastT=0;setInterval(()=>{if(ticks>lastT&&trades[0]){blip(trades[0]>0)}lastT=ticks},TICK);
 reset(Math.floor(Date.now()/ROUND));mine();ui();setInterval(ui,TICK);draw();
 </script></body></html>
