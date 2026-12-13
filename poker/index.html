@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname.endsWith(".io"))location.replace("https://badbeat-poker.pages.dev/")</script>
+<link rel="canonical" href="https://badbeat-poker.pages.dev/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bad Beat Poker by C.L.I.C.K.it · Free Texas Hold'em</title>
+<meta name="description" content="Free-to-play Texas Hold'em vs smart bots. Lobby, teams, Bad Beat Jackpot (play chips only). FOMO card holders unlock VIP tables. Not gambling, no purchase necessary.">
+<meta property="og:title" content="Bad Beat Poker by C.L.I.C.K.it">
+<meta property="og:description" content="Free Texas Hold'em in your browser. Smart bots, teams, Bad Beat Jackpot. Play chips only.">
+<meta property="og:image" content="https://fomo-arena.pages.dev/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07031a">
+<style>
+:root{--bg:#07031a;--neon:#22f0ff;--pink:#ff2bd6;--gold:#ffd447;--txt:#e9e6ff;--mut:#9a92c9;--card:#120a33}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:linear-gradient(rgba(7,3,26,.82),rgba(7,3,26,.95)),url(https://fomo-arena.pages.dev/img/bg.jpg) center/cover fixed;min-height:100vh}
+a{color:var(--neon)}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{font-weight:900;letter-spacing:.5px;font-size:20px;line-height:1.1}
+.logo b{color:var(--pink);text-shadow:0 0 12px var(--pink)}
+.logo small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.btn{border:1px solid var(--neon);background:rgba(34,240,255,.08);color:var(--txt);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.p{border-color:var(--pink);background:rgba(255,43,214,.15)}
+.btn.g{border-color:var(--gold);background:rgba(255,212,71,.12)}
+.btn:disabled{opacity:.35}
+.chips{font-weight:800;color:var(--gold)}
+.panel{background:rgba(18,10,51,.78);border:1px solid rgba(34,240,255,.25);border-radius:16px;padding:12px;margin-top:12px;box-shadow:0 0 24px rgba(34,240,255,.08)}
+h2{margin:0 0 8px;font-size:16px;color:var(--neon);text-transform:uppercase;letter-spacing:1px}
+.jack{text-align:center;border-color:var(--gold);box-shadow:0 0 24px rgba(255,212,71,.2)}
+.jack .amt{font-size:28px;font-weight:900;color:var(--gold);text-shadow:0 0 14px var(--gold)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+.row:first-of-type{border-top:0}
+.tn{font-weight:800}.ts{font-size:12px;color:var(--mut)}
+.vip{color:var(--gold);font-size:11px;border:1px solid var(--gold);border-radius:6px;padding:1px 5px;margin-left:4px}
+.seats{display:flex;gap:3px;margin-top:4px}.seats i{width:9px;height:9px;border-radius:50%;background:#2a2357;display:block}.seats i.on{background:var(--neon);box-shadow:0 0 6px var(--neon)}
+.team{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:#3dff8b;box-shadow:0 0 6px #3dff8b}
+.cta{display:block;text-align:center;text-decoration:none;margin-top:12px}
+.sponsor{text-align:center;font-size:13px;color:var(--mut);margin-top:16px}
+.sponsor b{color:var(--txt)}
+footer{font-size:11px;color:var(--mut);text-align:center;margin-top:12px;line-height:1.5}
+/* table */
+#game{display:none}
+.felt{position:relative;height:430px;margin-top:10px;border-radius:200px/120px;background:radial-gradient(ellipse at center,#1b0f5a 0%,#0d0636 60%,#07031a 100%);border:3px solid var(--pink);box-shadow:0 0 30px rgba(255,43,214,.35),inset 0 0 40px rgba(34,240,255,.2)}
+.board{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;gap:4px}
+.pot{position:absolute;left:50%;top:60%;transform:translateX(-50%);font-weight:800;color:var(--gold);font-size:14px;white-space:nowrap}
+.seat{position:absolute;width:92px;text-align:center;transform:translate(-50%,-50%);font-size:11px}
+.seat .av{width:40px;height:40px;border-radius:50%;border:2px solid var(--neon);object-fit:cover;background:#1a1145;display:block;margin:0 auto}
+.seat.turn .av{border-color:var(--gold);box-shadow:0 0 14px var(--gold)}
+.seat.fold{opacity:.4}
+.seat .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .st{color:var(--gold);font-weight:700}
+.seat .bt{color:var(--neon);min-height:14px}
+.seat .hc{display:flex;gap:2px;justify-content:center;margin-top:2px}
+.dealer{display:inline-block;background:#fff;color:#000;border-radius:50%;width:15px;height:15px;font-size:10px;line-height:15px;font-weight:900;margin-left:3px}
+.c{width:34px;height:48px;border-radius:6px;background:#fff;color:#111;font-weight:900;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.c.r{color:#d0103a}.c.sm{width:26px;height:36px;font-size:12px}
+.c.back{background:linear-gradient(135deg,var(--pink),#5b16c9);border:1px solid #fff3}
+.c.win{outline:2px solid var(--gold);box-shadow:0 0 10px var(--gold)}
+.msg{text-align:center;min-height:22px;margin-top:8px;font-weight:700}
+.ctrl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.ctrl .btn{padding:14px 6px}
+.raise{display:flex;align-items:center;gap:8px;margin-top:8px}
+.raise input{flex:1;accent-color:var(--pink)}
+.bb{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(7,3,26,.85);z-index:9;padding:20px}
+.bb .box{background:#120a33;border:2px solid var(--gold);border-radius:20px;padding:22px;text-align:center;max-width:340px;box-shadow:0 0 40px rgba(255,212,71,.5);animation:pop .4s}
+.bb h3{color:var(--gold);font-size:26px;margin:0 0 6px;text-shadow:0 0 14px var(--gold)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.seed{font-size:10px;color:var(--mut);text-align:center;margin-top:6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{flex:1}
+.avs{display:flex;gap:8px;margin-top:8px}.avs img{width:44px;height:44px;border-radius:50%;border:2px solid #333;cursor:pointer;object-fit:cover}.avs img.sel{border-color:var(--neon)}.avs img.lock{filter:grayscale(1) brightness(.5)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><b>BAD BEAT</b> POKER<small>by C.L.I.C.K.it · free Texas Hold'em</small></div>
+  <div style="text-align:right"><div class="chips" id="bank">0</div><div class="ts">play chips</div></div>
+</header>
+
+<div id="lobby">
+  <div class="panel jack">
+    <div class="ts">BAD BEAT JACKPOT (play chips)</div>
+    <div class="amt" id="jp">0</div>
+    <div class="ts">Lose with a full house or better and the jackpot splits across the table.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Your seat</h2>
+    <div class="tabs">
+      <button class="btn" id="wbtn" onclick="connectWallet()">Connect wallet (optional)</button>
+      <button class="btn g" onclick="refill()">Free refill</button>
+    </div>
+    <div class="ts" id="wstat" style="margin-top:8px">No wallet needed to play. FOMO card holders unlock VIP tables and avatars.</div>
+    <div class="ts" style="margin-top:10px">Team</div>
+    <select id="teamSel" class="btn" style="width:100%;margin-top:4px" onchange="S.team=this.value;save()"></select>
+    <div class="ts" style="margin-top:10px">Avatar</div>
+    <div class="avs" id="avs"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Tables</h2>
+    <div id="tables"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Teams waiting</h2>
+    <div id="teams"></div>
+  </div>
+
+  <a class="btn p cta" href="https://fomo-arena.pages.dev/#shop" target="_blank" rel="noopener">Get a FOMO card for VIP seats</a>
+</div>
+
+<div id="game">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+    <button class="btn" onclick="leave()">← Lobby</button>
+    <div style="text-align:right"><div class="tn" id="tname"></div><div class="ts" id="tblinds"></div></div>
+  </div>
+  <div class="felt" id="felt">
+    <div class="board" id="board"></div>
+    <div class="pot" id="pot"></div>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div id="controls">
+    <div class="ctrl">
+      <button class="btn" id="bFold" onclick="act('fold')">Fold</button>
+      <button class="btn" id="bCall" onclick="act('call')">Check</button>
+      <button class="btn p" id="bRaise" onclick="act('raise')">Raise</button>
+    </div>
+    <div class="raise">
+      <input type="range" id="rng" min="0" max="100" value="0" oninput="upR()">
+      <button class="btn g" id="bAll" onclick="act('allin')">All-in</button>
+    </div>
+  </div>
+  <button class="btn p" id="bNext" style="width:100%;margin-top:8px;display:none" onclick="newHand()">Deal next hand</button>
+  <div class="seed" id="seed"></div>
+</div>
+
+<div class="sponsor"><b>Sponsored by Team C.L.I.C.K.it</b><br>Our future depends on you, we appreciate the support.</div>
+<footer>Free to play. Play chips have no cash value and can't be bought, sold, or cashed out. No purchase necessary. Not gambling. 18+. FOMO cards only unlock VIP tables and avatars; they never change the odds.</footer>
+</div>
+
+<div class="bb" id="bbm" onclick="this.style.display='none'"><div class="box"><h3>BAD BEAT!</h3><div id="bbt"></div><div class="ts" style="margin-top:10px">Play chips only · tap to close</div></div></div>
+
+<script>
+const IMG='https://fomo-arena.pages.dev/img/';
+const AV=[{k:'skull',vip:0},{k:'knight',vip:0},{k:'cat',vip:1}];
+const TABLES=[
+ {id:'nebula',n:'Nebula Rookies',sb:10,bb:20,vip:0},
+ {id:'orbit',n:'Orbit Grinders',sb:25,bb:50,vip:0},
+ {id:'nova',n:'Supernova',sb:100,bb:200,vip:0},
+ {id:'hole',n:'Black Hole High Roller',sb:250,bb:500,vip:1},
+ {id:'royale',n:'FOMO Royale',sb:500,bb:1000,vip:1}];
+const TEAMS=['Team Nebula','Team Orbit','Team Quasar','Team Pulsar','Solo'];
+const BOTN=['Astra','Vex','Kilo','Nyx','Orion','Juno','Rigel','Zed','Lyra','Bishop','Echo','Tango','Vega','Drift'];
+let S=JSON.parse(localStorage.getItem('bbp')||'null')||{bank:10000,jp:50000,team:'Solo',av:'skull',vip:false,addr:'',hands:0};
+function save(){localStorage.setItem('bbp',JSON.stringify(S));draw()}
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString();
+
+// lobby
+function draw(){
+ $('bank').textContent=fmt(S.bank);$('jp').textContent=fmt(S.jp);
+ $('tables').innerHTML=TABLES.map((t,i)=>{const on=2+((i*3+new Date().getMinutes())%4);const lock=t.vip&&!S.vip;
+  return `<div class="row"><div><div class="tn">${t.n}${t.vip?'<span class="vip">VIP</span>':''}</div><div class="ts">Blinds ${t.sb}/${t.bb} · 6-max · ${on}/6 seated</div><div class="seats">${[0,1,2,3,4,5].map(s=>`<i class="${s<on?'on':''}"></i>`).join('')}</div></div>
+  <button class="btn ${lock?'':'p'}" onclick="${lock?"vipMsg()":`sit(${i})`}">${lock?'🔒 VIP':'Sit'}</button></div>`}).join('');
+ const m=new Date().getMinutes();
+ $('teams').innerHTML=TEAMS.slice(0,4).map((t,i)=>`<div class="team"><span class="dot"></span><b>${t}</b><span class="ts">${2+((m+i*5)%5)} players waiting · ${TABLES[i%3].n}</span></div>`).join('');
+ $('teamSel').innerHTML=TEAMS.map(t=>`<option ${t===S.team?'selected':''}>${t}</option>`).join('');
+ $('avs').innerHTML=AV.map(a=>`<img src="${IMG+a.k}.jpg" alt="${a.k}" class="${a.k===S.av?'sel':''} ${a.vip&&!S.vip?'lock':''}" onclick="pickAv('${a.k}',${a.vip})">`).join('');
+}
+function pickAv(k,v){if(v&&!S.vip)return vipMsg();S.av=k;save()}
+function vipMsg(){alert('VIP tables and avatars unlock for wallets holding any FOMO card. Connect your wallet, or grab a card at fomo-arena.pages.dev. Cards never change the odds.')}
+function refill(){if(S.bank>=10000)return alert('Refills are for balances under 10,000.');S.bank=10000;save()}
+
+// wallet (read-only check)
+async function connectWallet(){
+ if(!window.ethereum){alert('No wallet found. Open this page in a wallet browser (Coinbase Wallet, MetaMask). You can play without one.');return}
+ try{const [a]=await ethereum.request({method:'eth_requestAccounts'});S.addr=a;$('wstat').textContent='Checking FOMO cards on Base…';
+  const pad=x=>x.toString(16).padStart(64,'0');let tot=0n;
+  for(let id=1;id<=7;id++){const data='0x00fdd58e'+pad(BigInt(a))+pad(id);
+   const r=await fetch('https://mainnet.base.org',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id,method:'eth_call',params:[{to:'0xe5eeE6D0Fc79318b2019A4fC1ad4Eb2E7B24c6f1',data},'latest']})}).then(r=>r.json());
+   if(r.result&&r.result!=='0x')tot+=BigInt(r.result)}
+  S.vip=tot>0n;$('wbtn').textContent=a.slice(0,6)+'…'+a.slice(-4);
+  $('wstat').textContent=S.vip?`VIP unlocked: ${tot} FOMO card${tot>1n?'s':''} found.`:'No FOMO card in this wallet. Regular tables are open; grab a card for VIP seats.';save()
+ }catch(e){$('wstat').textContent='Wallet check cancelled. You can still play.'}
+}
+
+// cards & evaluator
+const RK='23456789TJQKA',SU='♠♥♦♣';
+function cardHTML(c,sm,win){if(c<0)return `<div class="c back ${sm?'sm':''}"></div>`;const r=RK[c%13].replace('T','10'),s=Math.floor(c/13);return `<div class="c ${s==1||s==2?'r':''} ${sm?'sm':''} ${win?'win':''}">${r}<span>${SU[s]}</span></div>`}
+function eval5(cs){const r=cs.map(c=>c%13).sort((a,b)=>b-a),s=cs.map(c=>Math.floor(c/13));
+ const fl=s.every(x=>x===s[0]);let u=[...new Set(r)],st=-1;
+ if(u.length===5){if(r[0]-r[4]===4)st=r[0];else if(r[0]===12&&r[1]===3)st=3}
+ const cnt={};r.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+ const g=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]||b-a),c=g.map(x=>cnt[x]);
+ let cat,k;
+ if(st>=0&&fl){cat=8;k=[st]}else if(c[0]===4){cat=7;k=g}else if(c[0]===3&&c[1]===2){cat=6;k=g}
+ else if(fl){cat=5;k=r}else if(st>=0){cat=4;k=[st]}else if(c[0]===3){cat=3;k=g}
+ else if(c[0]===2&&c[1]===2){cat=2;k=g}else if(c[0]===2){cat=1;k=g}else{cat=0;k=r}
+ let v=cat;for(let i=0;i<5;i++)v=v*13+(k[i]||0);return v}
+const CB=[];(function(){for(let a=0;a<7;a++)for(let b=a+1;b<7;b++){const x=[];for(let i=0;i<7;i++)if(i!==a&&i!==b)x.push(i);CB.push(x)}})();
+function best(cs){let bv=-1,bc=null;if(cs.length<5)return{v:0,c:[]};
+ if(cs.length===5)return{v:eval5(cs),c:cs};
+ const n=cs.length;for(const x of CB){if(x.some(i=>i>=n))continue;const h=x.map(i=>cs[i]);const v=eval5(h);if(v>bv){bv=v;bc=h}}
+ if(n===6)for(let s=0;s<6;s++){const h=cs.filter((_,i)=>i!==s);const v=eval5(h);if(v>bv){bv=v;bc=h}}
+ return{v:bv,c:bc}}
+
+function strHi(m){if((m&0x100F)===0x100F&&!(m&0x10))return 3;for(let h=12;h>=4;h--){if(((m>>(h-4))&31)===31)return h}return (m&0x100F)===0x100F?3:-1}
+function fe(cs){const rc=new Array(13).fill(0),sc=[0,0,0,0],sm=[0,0,0,0];let m=0;
+ for(const c of cs){const r=c%13,s=(c/13)|0;rc[r]++;sc[s]++;sm[s]|=1<<r;m|=1<<r}
+ const V=(cat,k)=>{let v=cat;for(let i=0;i<5;i++)v=v*13+(k[i]||0);return v};
+ for(let s=0;s<4;s++)if(sc[s]>=5){const h=strHi(sm[s]);if(h>=0)return V(8,[h]);}
+ const q=[],t=[],pr=[],sg=[];for(let r=12;r>=0;r--){if(rc[r]===4)q.push(r);else if(rc[r]===3)t.push(r);else if(rc[r]===2)pr.push(r);else if(rc[r]===1)sg.push(r)}
+ if(q.length){const k=[...t,...pr,...sg].sort((a,b)=>b-a);return V(7,[q[0],q[0],q[0],q[0],k[0]])}
+ if(t.length&&(t.length>1||pr.length)){const p2=Math.max(t[1]??-1,pr[0]??-1);return V(6,[t[0],t[0],t[0],p2,p2])}
+ for(let s=0;s<4;s++)if(sc[s]>=5){const k=[];for(let r=12;r>=0&&k.length<5;r--)if(sm[s]>>r&1)k.push(r);return V(5,k)}
+ const h=strHi(m);if(h>=0)return V(4,[h]);
+ if(t.length){const k=[...pr,...sg].sort((a,b)=>b-a);return V(3,[t[0],t[0],t[0],k[0],k[1]])}
+ if(pr.length>=2){const k=[...pr.slice(2),...sg].sort((a,b)=>b-a);return V(2,[pr[0],pr[0],pr[1],pr[1],k[0]])}
+ if(pr.length){return V(1,[pr[0],pr[0],sg[0],sg[1],sg[2]])}
+ return V(0,sg.slice(0,5))}
+const CATN=['High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush'];
+const catOf=v=>Math.floor(v/371293);
+
+// deterministic shuffle (seeded)
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(seed){const d=[...Array(52).keys()],r=rng(seed);for(let i=51;i>0;i--){const j=Math.floor(r()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+
+// equity (Monte Carlo) for bots
+function equity(hole,board,opp,n){let w=0;const used=new Set([...hole,...board]);const rest=[...Array(52).keys()].filter(c=>!used.has(c));
+ for(let t=0;t<n;t++){const d=rest.slice();for(let i=0;i<opp*2+5-board.length;i++){const j=i+Math.floor(Math.random()*(d.length-i));[d[i],d[j]]=[d[j],d[i]]}
+  let k=0;const b=board.concat(d.slice(k,k+5-board.length));k=5-board.length;const me=fe(hole.concat(b));let win=1;
+  for(let o=0;o<opp;o++){const ov=fe([d[k++],d[k++]].concat(b));if(ov>me){win=0;break}if(ov===me)win=Math.min(win,.5)}w+=win}
+ return w/n}
+
+// game
+let T,G;
+function sit(i){T=TABLES[i];$('lobby').style.display='none';$('game').style.display='block';$('tname').textContent=T.n;$('tblinds').textContent=`Blinds ${T.sb}/${T.bb}`;
+ const buy=Math.min(S.bank,T.bb*100);if(buy<T.bb*2){alert('Not enough play chips. Tap Free refill in the lobby.');return leave()}
+ S.bank-=buy;save();const names=BOTN.slice().sort(()=>Math.random()-.5);
+ G={btn:0,hand:0,P:[{n:'You',chips:buy,h:1,av:S.av,team:S.team}].concat([1,2,3,4,5].map(i=>({n:names[i],chips:T.bb*(60+Math.floor(Math.random()*80)),h:0,av:AV[i%3].k,agg:.2+Math.random()*.6})))};
+ newHand()}
+function leave(){if(G&&G.P[0].chips>0){S.bank+=G.P[0].chips;G.P[0].chips=0}G=null;save();$('game').style.display='none';$('lobby').style.display='block';window.scrollTo(0,0)}
+function newHand(){
+ const P=G.P;$('bNext').style.display='none';
+ if(P[0].chips<=0){S.bank+=0;$('msg').textContent='Out of chips. Back to the lobby for a free refill.';setTimeout(leave,1500);return}
+ P.forEach((p,i)=>{if(!p.h&&p.chips<T.bb*2){p.n=BOTN[Math.floor(Math.random()*BOTN.length)];p.chips=T.bb*(60+Math.floor(Math.random()*80))}});
+ G.hand++;S.hands++;G.seed=(Date.now()^(G.hand*2654435761))>>>0;G.deck=shuffle(G.seed);G.board=[];G.done=false;
+ P.forEach(p=>{p.cards=[G.deck.pop(),G.deck.pop()];p.fold=false;p.all=false;p.bet=0;p.con=0;p.acted=false;p.win=0;p.last=''});
+ G.btn=(G.btn+1)%6;G.cur=0;G.minR=T.bb;
+ const sb=(G.btn+1)%6,bb=(G.btn+2)%6;post(sb,T.sb);post(bb,T.bb);G.cur=T.bb;G.street=0;
+ G.turn=(bb+1)%6;S.jp+=Math.round(T.bb/2);save();
+ $('seed').textContent=`Hand #${G.hand} · shuffle seed ${G.seed} (seeded Fisher-Yates)`;$('msg').textContent='';render();loop()}
+function post(i,a){const p=G.P[i];a=Math.min(a,p.chips);p.chips-=a;p.bet+=a;p.con+=a;if(p.chips===0)p.all=true}
+const live=()=>G.P.filter(p=>!p.fold);const canAct=()=>G.P.filter(p=>!p.fold&&!p.all);
+const potSize=()=>G.P.reduce((s,p)=>s+p.con,0);
+function loop(){
+ if(G.done)return;
+ if(live().length===1)return finish();
+ const roundDone=canAct().every(p=>p.acted&&p.bet===G.cur);
+ if(roundDone)return nextStreet();
+ let i=G.turn;for(let k=0;k<6;k++){const p=G.P[i];if(!p.fold&&!p.all&&(!p.acted||p.bet<G.cur))break;i=(i+1)%6}
+ G.turn=i;render();
+ if(G.P[i].h){showCtrl(true)}else{showCtrl(false);setTimeout(()=>bot(i),550+Math.random()*450)}}
+function nextStreet(){
+ if(!G||G.done)return;
+ G.P.forEach(p=>{p.bet=0;p.acted=false});G.cur=0;G.minR=T.bb;G.street++;
+ if(G.street===1)G.board.push(G.deck.pop(),G.deck.pop(),G.deck.pop());else if(G.street<=3)G.board.push(G.deck.pop());
+ if(G.street>3)return finish();
+ G.turn=(G.btn+1)%6;render();
+ if(canAct().length<=1){setTimeout(nextStreet,800);return}
+ loop()}
+function doAct(i,a,to){const p=G.P[i],call=G.cur-p.bet;
+ if(a==='fold'){p.fold=true;p.last='Fold'}
+ else if(a==='call'){const x=Math.min(call,p.chips);p.chips-=x;p.bet+=x;p.con+=x;if(p.chips===0)p.all=true;p.last=call>0?(p.all?'All-in':'Call'):'Check'}
+ else{if(a==='allin')to=p.bet+p.chips;to=Math.min(to,p.bet+p.chips);
+  if(to<=G.cur){return doAct(i,'call')}
+  const inc=to-G.cur;if(inc>=G.minR)G.minR=inc;G.cur=to;const x=to-p.bet;p.chips-=x;p.bet+=x;p.con+=x;if(p.chips===0)p.all=true;
+  G.P.forEach((q,j)=>{if(j!==i)q.acted=false});p.last=p.all?'All-in':'Raise '+fmt(to)}
+ p.acted=true;G.turn=(i+1)%6;render();loop()}
+function bot(i){if(!G||G.done)return;const p=G.P[i],call=G.cur-p.bet,pot=potSize();
+ const opp=live().length-1;const eq=equity(p.cards,G.board,Math.max(1,opp),G.street===0?150:250);
+ const odds=call/(pot+call||1),r=Math.random(),ag=p.agg;
+ if(call===0){if(eq>.62-ag*.1||r<.05+ag*.06)return doAct(i,'raise',G.cur+Math.max(T.bb,Math.round(pot*(.5+ag*.4))));return doAct(i,'call')}
+ if(eq>.82&&r<.35)return doAct(i,'allin');
+ if(eq>.68-ag*.08&&r<.6)return doAct(i,'raise',G.cur+Math.max(G.minR,Math.round(pot*.75)));
+ if(eq>odds+.04||(call<=T.bb&&eq>.25))return doAct(i,'call');
+ if(r<.03*ag)return doAct(i,'call');
+ return doAct(i,'fold')}
+function showCtrl(on){const p=G.P[0];$('controls').style.opacity=on?1:.35;['bFold','bCall','bRaise','bAll'].forEach(b=>$(b).disabled=!on);$('rng').disabled=!on;
+ if(!on)return;const call=G.cur-p.bet;$('bCall').textContent=call>0?'Call '+fmt(Math.min(call,p.chips)):'Check';
+ const mn=Math.min(G.cur+G.minR,p.bet+p.chips),mx=p.bet+p.chips;$('rng').min=mn;$('rng').max=mx;$('rng').value=Math.min(mx,Math.max(mn,G.cur+Math.round(potSize()*.6)));$('bRaise').disabled=mx<=G.cur;upR();
+ $('msg').textContent='Your move'}
+function upR(){$('bRaise').textContent='Raise to '+fmt(+$('rng').value)}
+function act(a){if(!G||G.done||!G.P[G.turn].h)return;showCtrl(false);doAct(0,a,+$('rng').value)}
+function finish(){
+ G.done=true;const P=G.P;let lines=[];
+ while(G.board.length<5&&live().length>1)G.board.push(G.deck.pop());
+ const L=live();P.forEach(p=>{p.res=(!p.fold&&G.board.length===5)?best(p.cards.concat(G.board)):null});
+ if(L.length===1){L[0].win=potSize();L[0].chips+=L[0].win;lines.push(`${L[0].n} wins ${fmt(L[0].win)}`)}
+ else{const lv=[...new Set(P.map(p=>p.con).filter(x=>x>0))].sort((a,b)=>a-b);let prev=0;
+  for(const l of lv){let amt=0;P.forEach(p=>amt+=Math.max(0,Math.min(p.con,l)-prev));const el=P.filter(p=>!p.fold&&p.con>=l);prev=l;if(!amt)continue;
+   const tgt=el.length?el:L;const bv=Math.max(...tgt.map(p=>p.res.v));const w=tgt.filter(p=>p.res.v===bv);const sh=Math.floor(amt/w.length);
+   w.forEach((p,k)=>{const x=sh+(k===0?amt-sh*w.length:0);p.chips+=x;p.win+=x})}
+  P.filter(p=>p.win>0).forEach(p=>lines.push(`${p.n} wins ${fmt(p.win)} with ${CATN[catOf(p.res.v)]}`));
+  // bad beat: a showdown loser held full house or better
+  const losers=L.filter(p=>p.win===0&&catOf(p.res.v)>=6);
+  if(losers.length){const lo=losers.sort((a,b)=>b.res.v-a.res.v)[0];const wi=L.filter(p=>p.win>0).sort((a,b)=>b.res.v-a.res.v)[0];const jp=S.jp;
+   const share={};share[lo.n]=.5*jp;share[wi.n]=(share[wi.n]||0)+.25*jp;const rest=P.filter(p=>p!==lo&&p!==wi);rest.forEach(p=>share[p.n]=(share[p.n]||0)+.25*jp/rest.length);
+   const mine=Math.round(share['You']||0);S.bank+=mine;S.jp=50000;
+   $('bbt').innerHTML=`${lo.n}'s ${CATN[catOf(lo.res.v)]} lost to ${wi.n}'s ${CATN[catOf(wi.res.v)]}.<br><br>Jackpot of <b class="chips">${fmt(jp)}</b> play chips split: 50% loser, 25% winner, 25% table.${mine?`<br><br>You got <b class="chips">${fmt(mine)}</b> play chips.`:''}`;
+   setTimeout(()=>$('bbm').style.display='flex',700)}}
+ save();render(true);$('msg').innerHTML=lines.join('<br>');showCtrl(false);$('controls').style.opacity=.35;$('bNext').style.display='block'}
+const POS=[[50,92],[8,64],[14,18],[50,5],[86,18],[92,64]];
+function render(show){const P=G.P;let h='';
+ P.forEach((p,i)=>{const [x,y]=POS[i];const reveal=p.h||(show&&!p.fold&&live().length>1);
+  const wc=p.res&&p.win?p.res.c:[];
+  h+=`<div class="seat ${G.turn===i&&!G.done?'turn':''} ${p.fold?'fold':''}" style="left:${x}%;top:${y}%">
+  <img class="av" src="${IMG+p.av}.jpg" alt=""><div class="nm">${p.n}${G.btn===i?'<span class="dealer">D</span>':''}</div>
+  <div class="st">${fmt(p.chips)}</div><div class="bt">${p.bet?fmt(p.bet):''} ${p.last}</div>
+  <div class="hc">${p.cards.map(c=>cardHTML(reveal?c:-1,1,wc.includes(c))).join('')}</div>${p.res&&reveal&&show?`<div class="ts">${CATN[catOf(p.res.v)]}</div>`:''}</div>`});
+ const wcb=show?P.filter(p=>p.win&&p.res).flatMap(p=>p.res.c):[];
+ $('felt').innerHTML=`<div class="board">${G.board.map(c=>cardHTML(c,0,wcb.includes(c))).join('')}</div><div class="pot">Pot ${fmt(potSize())}</div>`+h}
+draw();
+</script>
+</body>
+</html>
