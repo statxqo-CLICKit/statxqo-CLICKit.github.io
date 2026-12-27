@@ -162,7 +162,14 @@ input.tx{width:100%;padding:13px;border-radius:12px;border:1px solid var(--gold)
     <div class="ts">For FOMO card holders. Still free play chips. No prizes of value; cards never change the odds.</div>
     <button class="btn g" style="width:100%;margin-top:10px" onclick="S.vip?sit(4):vipMsg()" id="champBtn">Take a VIP seat</button>
   </div>
-  <div class="panel"><h2>How it works</h2><div class="ts">Everyone starts with the same free play chips. Bots fill empty seats. Badges are cosmetic. Nothing is bought, staked, or cashed out.</div></div>
+  <div class="panel" id="ways"><h2>Ways to play</h2><div class="ts" style="line-height:1.55">
+♠ <b>Practice hold'em</b>: sharpen reads against smart bots, any time, free.<br>
+♥ <b>Freerolls</b>: free scheduled tournaments for a Champion badge and bragging rights.<br>
+♦ <b>Team tables</b>: bring your crew or your stream chat to one table.<br>
+♣ <b>Bad Beat moments</b>: lose with a monster, hit the play-chip jackpot, share the clip.<br>
+★ <b>FOMO card holders</b>: Champions Table and card-art avatars. Cosmetic and access only; the odds never change.
+</div><button class="btn" style="margin-top:10px;width:100%" onclick="(navigator.share?navigator.share({title:'Bad Beat Poker',text:'Free hold\'em vs smart bots. Play chips only.',url:location.origin}):navigator.clipboard.writeText(location.origin).then(()=>this.textContent='Link copied ✓'))">Invite your table</button></div>
+<div class="panel"><h2>How it works</h2><div class="ts">Everyone starts with the same free play chips. Bots fill empty seats. Badges are cosmetic. Nothing is bought, staked, or cashed out.</div></div>
 </div>
 
 <div id="profile" class="scr">
