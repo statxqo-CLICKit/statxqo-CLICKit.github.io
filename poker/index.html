@@ -12,6 +12,7 @@
 <meta property="og:image" content="https://fomo-arena.pages.dev/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
+<script>var FR=(function(){var n=Date.now(),t=Date.UTC(2027,0,1,20),nm="New Year's Day Freeroll";if(n>t+3*36e5){var d=new Date(n-3*36e5);d.setUTCHours(20,0,0,0);var w=(7-d.getUTCDay())%7;t=d.getTime()+w*864e5;if(t<n-3*36e5)t+=7*864e5;nm="Sunday Freeroll"}var dd=new Date(t).toLocaleDateString("en-US",{timeZone:"America/Los_Angeles",weekday:"short",month:"short",day:"numeric"});var tm=new Date(t).toLocaleTimeString("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"});return{t:t,n:nm,d:dd+" at "+tm+" PT",s:dd+" · "+tm+" PT"}})();addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".frN").forEach(function(e){e.textContent=FR.n});document.querySelectorAll(".frD").forEach(function(e){e.textContent=FR.s});var c=document.querySelector("a[href*='calendar.google.com']");if(c){var f=function(x){return new Date(x).toISOString().replace(/[-:]/g,"").slice(0,15)+"Z"};c.href=c.href.replace(/dates=[^&]+/,"dates="+f(FR.t)+"/"+f(FR.t+3*36e5)).replace(/text=[^&]+/,"text="+encodeURIComponent("Bad Beat Poker "+FR.n))}})</script>
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -129,7 +130,7 @@ body{padding-top:env(safe-area-inset-top)}
 
 <div id="lobby" class="scr on">
   <div class="panel xm" onclick="tab('tourn')" style="cursor:pointer">
-    <div class="kick">♠ New Year's Day Freeroll</div><div class="ts" style="color:var(--txt)">Jan 1 · 12:00 PM PT</div>
+    <div class="kick">♠ <span class="frN">New Year's Day Freeroll</span></div><div class="ts frD" style="color:var(--txt)">Jan 1 · 12:00 PM PT</div>
     <div class="amt xcd" style="font-size:26px">--</div>
     <div class="ts">Free entry · play chips only · tap for details</div>
   </div>
@@ -152,8 +153,8 @@ body{padding-top:env(safe-area-inset-top)}
 <div id="tourn" class="scr">
   <div class="panel xm">
     <div class="kick">♥ First tournament</div>
-    <div style="font:900 22px Georgia,serif;margin:4px 0">New Year's Day Freeroll</div>
-    <div class="ts" style="color:var(--txt)">Jan 1, 12:00 PM PT</div>
+    <div class="frN" style="font:900 22px Georgia,serif;margin:4px 0">New Year's Day Freeroll</div>
+    <div class="ts frD" style="color:var(--txt)">Jan 1, 12:00 PM PT</div>
     <div class="amt xcd" style="margin:6px 0">--</div>
     <div class="ts">Free entry. No purchase necessary. Play chips only. The top finisher gets the Champion badge: bragging rights only, no cash value.</div>
     <div class="two" style="margin-top:12px">
@@ -297,7 +298,7 @@ function draw(){
  $('meCard').innerHTML=avHTML(S.av,S.col,S.fr)+`<div><div style="font:900 20px Georgia,serif">${esc(S.name||'Player')}</div><div class="ts">${S.team} · ${fmt(S.won)} hands won · ${fmt(S.hands)} played${S.vip?' · <span class="vip">VIP</span>':''}${S.reg?' · <span class="badge">Freeroll ✓</span>':''}</div></div>`;
  if(cur==='profile')editor('edP');
  $('regBtn').textContent=S.reg?"You're registered ✓":'Register free';$('regBtn').className='btn '+(S.reg?'g':'r');
- $('regStat').textContent=S.reg?`${esc(S.name||'Player')}, your seat is saved on this device. Come back Jan 1 at 12:00 PM PT.`:'';
+ $('regStat').textContent=S.reg?`${esc(S.name||'Player')}, your seat is saved on this device. Come back ${FR.d}.`:'';
  $('champBtn').textContent=S.vip?'Take a VIP seat':'🔒 FOMO card holders';
  if(cur==='board')drawLB();
 }
@@ -308,7 +309,7 @@ function editor(id){const el=$(id);const keep=document.activeElement&&document.a
  <div class="ts" style="margin-top:12px">Background</div><div class="sw">${COLS.map(c=>`<button style="background:${c}" class="${c===S.col?'sel':''}" aria-label="color" onclick="S.col='${c}';save();editor('${id}')"></button>`).join('')}</div>
  <div class="ts" style="margin-top:12px">Frame</div><div class="sw">${FRS.map(c=>`<button style="background:#111;border:5px solid ${c}" class="${c===S.fr?'sel':''}" aria-label="frame" onclick="S.fr='${c}';save();editor('${id}')"></button>`).join('')}</div>`}
 function finishWelcome(){const v=esc($('nm_edW').value.trim());if(!v){$('nm_edW').focus();$('nm_edW').style.borderColor='#c8102e';return}S.name=v;save();$('welcome').style.display='none'}
-function register(){if(!S.name){tab('profile');return}if(Date.now()>=Date.UTC(2027,0,1,20)&&S.reg)return sit(0);S.reg=true;save()}
+function register(){if(!S.name){tab('profile');return}if(Date.now()>=FR.t&&S.reg)return sit(0);S.reg=true;save()}
 function lbRng(s){return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}}
 function drawLB(){$('sChips').classList.toggle('on',lbM==='chips');$('sWon').classList.toggle('on',lbM==='won');
  const r=lbRng(Math.floor(Date.now()/864e5));
@@ -474,6 +475,6 @@ function render(show){if(!G)return;const P=G.P;let h='';
  $('felt').innerHTML=`<div class="wm">♠ BAD BEAT ♥</div><div class="board">${G.board.map(c=>cardHTML(c,0,wcb.includes(c))).join('')}</div><div class="pot"><span class="chip"></span>Pot ${fmt(potSize())}</div>`+h}
 draw();if(!S.name){editor('edW');$('welcome').style.display='block'}
 </script>
-<script>(function(){var t=Date.UTC(2027,0,1,20,0,0);function f(){var d=t-Date.now(),es=document.querySelectorAll('.xcd');if(!es.length)return;var s;if(d<=0)s='LIVE NOW';else{var D=Math.floor(d/864e5),H=Math.floor(d/36e5)%24,M=Math.floor(d/6e4)%60,S=Math.floor(d/1e3)%60;s=D+'d '+H+'h '+M+'m '+S+'s';}es.forEach(function(e){e.textContent=s})}f();setInterval(f,1000);})();</script>
+<script>(function(){var t=FR.t;function f(){var d=t-Date.now(),es=document.querySelectorAll('.xcd');if(!es.length)return;var s;if(d<=0)s='LIVE NOW';else{var D=Math.floor(d/864e5),H=Math.floor(d/36e5)%24,M=Math.floor(d/6e4)%60,S=Math.floor(d/1e3)%60;s=D+'d '+H+'h '+M+'m '+S+'s';}es.forEach(function(e){e.textContent=s})}f();setInterval(f,1000);})();</script>
 </body>
 </html>
